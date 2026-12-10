@@ -1,6 +1,6 @@
 # Second Brain: Design
 
-A digital twin of the owner: one dated, always-current model of their body, money, documents, obligations, and state of mind, complete enough to answer for them and act for them.
+An ontology of one person's life, in the style of Foundry: raw sources become typed, linked, dated objects, and those objects together form a digital twin of the owner that can answer for them and act for them.
 
 The owner offloads the low-reward, high-effort work of tracking their own life. The system collects from every source it can reach, keeps one store, turns documents into data, and speaks up rarely: only when something is worth the owner's attention. At any moment the owner can ask anything about themselves or hand anything over.
 
@@ -12,7 +12,7 @@ The owner offloads the low-reward, high-effort work of tracking their own life. 
 
 ## Principles
 
-1. A twin, not a log. Every source feeds one model of the owner; a new module adds a facet of that model, not a separate app.
+1. One ontology. Every source feeds the same objects, links, and observations; a new module adds to that model, not a separate app.
 2. One store. Everything is in `data/brain.sqlite` and `data/vault/`. Nothing else holds state.
 3. Raw first. What a source sent is kept as it came (`raw`); everything derived can be rebuilt from it.
 4. Modules are replaceable. A module talks to the rest only through the ontology, the vault, findings, and actions.
