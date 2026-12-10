@@ -11,7 +11,7 @@ import { addFact, getMe, Me, updateMe } from "../../core/me.ts";
 import { tool } from "../../core/tool.ts";
 import { overview } from "../overview.ts";
 
-export const MCP_INSTRUCTIONS = `Second Brain: the owner's private model of their own life (health, money, documents, journal, actions).
+export const MCP_INSTRUCTIONS = `Second Brain: the owner's digital twin, a private, always-current model of their life (health, money, documents, journal, actions). Treat it as the source of truth about the owner, and keep it current: whatever the owner tells you about themselves belongs in it.
 Start with \`overview\` for the current state of everything. Data model: entities (\`<type>:<key>\`), links, and dated observations (metric names like \`sleep.asleep\`, \`body.weight\`, \`lab.ldl\`); every file the owner gave is a document in the vault.
 - To answer a question: \`overview\`, then module tools, \`series\`, \`entities\`, \`search_documents\`, or read-only \`sql\`.
 - To store something the owner sends: \`ingest_file\` for a file (photo, PDF, export), \`ingest_text\` for pasted text, \`log\` for one measurement, \`remember\` for a fact about the owner.

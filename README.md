@@ -1,6 +1,6 @@
 # Second Brain
 
-A private, always-on model of your life. Hand it anything, ask it anything.
+A digital twin of you: a private, always-on model of your life. Hand it anything, ask it anything.
 
 | Module     | Tracks                                      |
 | ---------- | ------------------------------------------- |
