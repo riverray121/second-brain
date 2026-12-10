@@ -2,13 +2,15 @@
 
 A private, always-on model of your life. Hand it anything, ask it anything.
 
-- **Body** sleep, heart, activity, labs
-- **Food** meals from a photo
-- **Money** every account, categorized, monthly reports
-- **Taxes** forms, deadlines, a packet for filing
-- **Journal** thoughts in, open loops out
-- **Life admin** renewals and expiry dates
-- **Actions** messages, orders, reminders, on approval
+| Module     | Tracks                                      |
+| ---------- | ------------------------------------------- |
+| Body       | Sleep, heart, activity, labs                |
+| Food       | Meals from a photo                          |
+| Money      | Every account, categorized, monthly reports |
+| Taxes      | Forms, deadlines, a packet for filing       |
+| Journal    | Thoughts in, open loops out                 |
+| Life admin | Renewals and expiry dates                   |
+| Actions    | Messages, orders, reminders, on approval    |
 
 One SQLite file. Claude for judgment. Web, MCP, and Telegram on the same tools.
 
