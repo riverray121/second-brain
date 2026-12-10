@@ -1,0 +1,19 @@
+# Merge into ~/.hermes/profiles/brain/config.yaml. Values in <angle brackets> come from the owner.
+
+mcp_servers:
+  second_brain:
+    url: http://127.0.0.1:4400/mcp
+    headers:
+      Authorization: Bearer <BRAIN_TOKEN from the repo's .env>
+
+platforms:
+  telegram:
+    enabled: true
+    home_channel:
+      chat_id: "<owner chat id>"
+      user_id: "<owner chat id>"
+      name: Owner
+      platform: telegram
+
+# The profile's own bot token goes in ~/.hermes/profiles/brain/.env as TELEGRAM_BOT_TOKEN, with
+# TELEGRAM_ALLOWED_USERS=<owner chat id>. One bot per profile: two profiles holding one token collide.

@@ -1,0 +1,29 @@
+{
+	"name": "second-brain",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"start": "node src/main.ts",
+		"test": "node --test test/",
+		"lint": "biome check .",
+		"format": "biome check --write .",
+		"typecheck": "tsc --noEmit",
+		"check": "pnpm lint && pnpm typecheck && pnpm test"
+	},
+	"engines": {
+		"node": ">=26"
+	},
+	"dependencies": {
+		"@hono/node-server": "^2.1.11",
+		"@modelcontextprotocol/sdk": "^1.32.2",
+		"hono": "^5.0.0",
+		"yaml": "^2.9.1",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.10",
+		"@types/node": "^26.6.11",
+		"typescript": "^7.0.2"
+	}
+}

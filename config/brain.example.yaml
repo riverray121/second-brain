@@ -1,0 +1,39 @@
+owner:
+  name: Your Name
+  timezone: America/New_York
+  homeCurrency: USD
+
+paths:
+  data: data
+  inbox: ~/Library/Mobile Documents/com~apple~CloudDocs/Second Brain/Inbox
+  archive: ~/Library/Mobile Documents/com~apple~CloudDocs/Second Brain/Archive
+
+server:
+  port: 4400
+  publicUrl: https://your-mac.your-tailnet.ts.net:10000
+
+llm:
+  command: ~/.local/bin/claude
+  model: opus
+  effort: medium
+  timeoutSeconds: 900
+  concurrency: 3
+
+notify:
+  quietHours: { start: "22:30", end: "08:30" }
+  # Urgent findings only; everything else waits for the weekly digest or the app.
+  maxPushesPerDay: 2
+  # Sunday 10:00
+  weeklyDigest: { weekday: 0, time: "10:00" }
+
+modules:
+  - health
+  - finance
+  - journal
+  - tax
+  - food
+  - admin
+  - calendar
+  - act
+  - mail
+  - photos
