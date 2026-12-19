@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { z } from "zod";
 import type { Config } from "./config.ts";
+import { secret } from "./env.ts";
 import { errorMessage, log } from "./log.ts";
 
 /**
@@ -149,7 +150,12 @@ export class Llm {
 		let stderr = "";
 		try {
 			const code = await new Promise<number>((resolve, reject) => {
-				const child = spawn(this.cfg.command, args, { stdio: ["pipe", "pipe", "pipe"] });
+				// A setup-token in .env keeps unattended calls working after the desktop sign-in expires.
+				const token = secret("CLAUDE_CODE_OAUTH_TOKEN");
+				const child = spawn(this.cfg.command, args, {
+					stdio: ["pipe", "pipe", "pipe"],
+					env: token ? { ...process.env, CLAUDE_CODE_OAUTH_TOKEN: token } : process.env,
+				});
 				const timer = setTimeout(() => {
 					child.kill("SIGTERM");
 					reject(new LlmError(`${name}: timed out after ${this.cfg.timeoutSeconds}s`));
