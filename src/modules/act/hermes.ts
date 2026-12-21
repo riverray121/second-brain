@@ -12,7 +12,11 @@ import type { Exec } from "./exec.ts";
 
 /** The assistant's command: `HERMES_ASSISTANT` in .env, e.g. a wrapper that runs `hermes -p <profile>`. */
 export function assistantCommand(): string | undefined {
-	const v = secret("HERMES_ASSISTANT");
+	return command("HERMES_ASSISTANT");
+}
+
+function command(name: string): string | undefined {
+	const v = secret(name);
 	return v?.startsWith("~/") ? join(homedir(), v.slice(2)) : v;
 }
 
@@ -49,16 +53,54 @@ export function withRules(instruction: string): string {
 	return `${instruction.trim()}\n\n${RULES}`;
 }
 
-export type RunHermes = (instruction: string, budgetSeconds: number) => Promise<string>;
+/** A turn's place in the Mac's screen queue, and what the queue shows for it. */
+export interface ScreenTurn {
+	label: string;
+	/** Messages to people go ahead of everything else that is not urgent. */
+	message: boolean;
+}
+
+export type RunHermes = (
+	instruction: string,
+	budgetSeconds: number,
+	turn: ScreenTurn,
+) => Promise<string>;
+
+/** How long a turn may wait for other programs to finish with the screen. */
+const QUEUE_SECONDS = 2 * 3600;
+
+/**
+ * The program and arguments of one turn. With `SCREEN_QUEUE` set (the `screenctl` command), the
+ * turn waits for the screen, which other programs on the host use too, and its budget starts once
+ * it has it.
+ */
+export function screenCommand(
+	queue: string | undefined,
+	assistant: string,
+	args: string[],
+	turn: ScreenTurn,
+): [string, string[]] {
+	if (!queue) return [assistant, args];
+	const taskClass = turn.message ? "communication" : "spontaneous";
+	const place = ["--owner", "second-brain", "--class", taskClass, "--label", turn.label];
+	return [queue, ["run", "--gated", ...place, "--", assistant, ...args]];
+}
 
 export function hermesRunner(exec: Exec): RunHermes {
-	return async (instruction, budgetSeconds) => {
+	return async (instruction, budgetSeconds, turn) => {
 		const dir = mkdtempSync(join(tmpdir(), "brain-hermes-"));
 		const file = join(dir, "query.txt");
 		writeFileSync(file, withRules(instruction));
 		try {
-			const { stdout } = await exec(requireAssistant(), hermesArgs(file, budgetSeconds), {
-				timeoutMs: (budgetSeconds + 120) * 1000,
+			const queue = command("SCREEN_QUEUE");
+			const [program, args] = screenCommand(
+				queue,
+				requireAssistant(),
+				hermesArgs(file, budgetSeconds),
+				turn,
+			);
+			const { stdout } = await exec(program, args, {
+				timeoutMs: (budgetSeconds + 120 + (queue ? QUEUE_SECONDS : 0)) * 1000,
 			});
 			const text = finalText(stdout.toString("utf8"));
 			if (!text) throw new Error("the personal profile returned no answer");

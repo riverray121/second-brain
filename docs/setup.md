@@ -14,6 +14,7 @@
 | `BACKUP_TARGET`                                                 | rsync destination for `data/`, e.g. `backup-host:backups/second-brain/`.                                                                   |
 | `PHONE_REMOTE_URL`                                              | Optional link to a full manual remote for the Android phone (ws-scrcpy), shown on the Phone page.                                          |
 | `HERMES_ASSISTANT`                                              | Command that runs the Hermes profile used for screen actions (LINE, WhatsApp, Safari).                                                     |
+| `SCREEN_QUEUE`                                                  | Optional: the `screenctl` command, so screen actions wait their turn with other programs on the host                                       |
 | `CLAUDE_CODE_OAUTH_TOKEN`                                       | Optional long-lived token from `claude setup-token`, passed to every `claude` call so they keep working after the desktop sign-in expires. |
 | `PDF_PASSWORDS`                                                 | Comma-separated passwords tried on protected PDFs (bank statements).                                                                       |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | Read-only Gmail grant for the `mail` module.                                                                                               |

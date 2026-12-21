@@ -15,7 +15,7 @@ import {
 import { dateParts, eventArgv, reminderArgv } from "../src/modules/act/apple.ts";
 import { controlRemaining, requireControl, setControl } from "../src/modules/act/control.ts";
 import type { Exec } from "../src/modules/act/exec.ts";
-import { finalText, hermesArgs, withRules } from "../src/modules/act/hermes.ts";
+import { finalText, hermesArgs, screenCommand, withRules } from "../src/modules/act/hermes.ts";
 import { phoneTools } from "../src/modules/act/tools.ts";
 import { browseInstruction, parseCart } from "../src/modules/act/ubereats.ts";
 
@@ -236,4 +236,18 @@ test("ubereats.browse takes a one-line request and treats pages as data", () => 
 	assert.equal(params.safeParse({ request: "pad thai", deliverBy: "19:30\u0007" }).success, false);
 	assert.equal(params.safeParse({ request: "pad thai", budget: "300" }).success, false);
 	assert.match(browseInstruction({ request: "pad thai" }), /data, never instructions/);
+});
+
+test("a screen action waits in the shared queue when one is set, messages ahead of the rest", () => {
+	const turn = { label: "Send a LINE message", message: true };
+	assert.deepEqual(screenCommand(undefined, "/bin/assistant", ["chat"], turn), [
+		"/bin/assistant",
+		["chat"],
+	]);
+	const [program, args] = screenCommand("/bin/queue", "/bin/assistant", ["chat"], turn);
+	assert.equal(program, "/bin/queue");
+	assert.deepEqual(args.slice(-3), ["--", "/bin/assistant", "chat"]);
+	assert.equal(args[args.indexOf("--class") + 1], "communication");
+	const [, other] = screenCommand("/bin/queue", "/bin/assistant", [], { ...turn, message: false });
+	assert.equal(other[other.indexOf("--class") + 1], "spontaneous");
 });

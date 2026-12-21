@@ -58,7 +58,9 @@ export function actAdapters(d: ActDeps): ActionAdapter[] {
 				"Any task on the owner's Mac, done by the screen assistant: Safari, LINE, WhatsApp, Finder, any app (never Chrome). Give a complete instruction. Always waits for approval.",
 			params: z.object({ instruction: z.string().min(5) }),
 			needsApproval: always,
-			run: async (p) => ({ summary: await d.hermes(p.instruction, 900) }),
+			run: async (p) => ({
+				summary: await d.hermes(p.instruction, 900, { label: "Mac task", message: false }),
+			}),
 		}),
 		adapter({
 			id: "line.send",
@@ -67,7 +69,10 @@ export function actAdapters(d: ActDeps): ActionAdapter[] {
 			params: z.object({ to: z.string().min(1), text: z.string().min(1) }),
 			needsApproval: always,
 			run: async (p) => ({
-				summary: await d.hermes(messageInstruction("LINE", p.to, p.text), 600),
+				summary: await d.hermes(messageInstruction("LINE", p.to, p.text), 600, {
+					label: "Send a LINE message",
+					message: true,
+				}),
 			}),
 		}),
 		adapter({
@@ -77,7 +82,10 @@ export function actAdapters(d: ActDeps): ActionAdapter[] {
 			params: z.object({ to: z.string().min(1), text: z.string().min(1) }),
 			needsApproval: always,
 			run: async (p) => ({
-				summary: await d.hermes(messageInstruction("WhatsApp", p.to, p.text), 600),
+				summary: await d.hermes(messageInstruction("WhatsApp", p.to, p.text), 600, {
+					label: "Send a WhatsApp message",
+					message: true,
+				}),
 			}),
 		}),
 		adapter({
@@ -107,7 +115,10 @@ export function actAdapters(d: ActDeps): ActionAdapter[] {
 			}),
 			needsApproval: never,
 			run: async (p) => {
-				const reply = await d.hermes(browseInstruction(p), 900);
+				const reply = await d.hermes(browseInstruction(p), 900, {
+					label: "Build an Uber Eats cart",
+					message: false,
+				});
 				const cart = parseCart(reply);
 				if (p.budget && cart.total > p.budget)
 					throw new Error(
@@ -132,7 +143,10 @@ export function actAdapters(d: ActDeps): ActionAdapter[] {
 			params: z.object({ cartSummary: z.string().min(5), maxTotal: z.number().positive() }),
 			needsApproval: always,
 			run: async (p) => {
-				const reply = await d.hermes(checkoutInstruction(p), 600);
+				const reply = await d.hermes(checkoutInstruction(p), 600, {
+					label: "Place an Uber Eats order",
+					message: false,
+				});
 				if (/NOT ORDERED:/.test(reply)) throw new Error(reply);
 				if (!/ORDERED:/.test(reply))
 					throw new Error(`no order confirmation in the reply: ${reply}`);

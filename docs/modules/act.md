@@ -15,6 +15,8 @@ Id `act`, page `/act` ("Phone"). Takes actions for the owner and controls the An
 | `reminders.add`     | Apple Reminders, default or named list, optional due time.                                                                                     | Never    |
 | `calendar.add`      | Apple Calendar, first writable calendar; end defaults to start plus one hour.                                                                  | Never    |
 
+The Mac has one screen, which other programs on the host use too. With `SCREEN_QUEUE` set to the `screenctl` command, each Hermes turn waits its turn in that queue (messages first) and its time budget starts once it has the screen.
+
 Hermes runs as `$HERMES_ASSISTANT chat --query-file <file> -Q --run-budget <s> --source tool`. The instruction is written to a temp file, so no shell reads it. Every instruction carries the profile's rules: Safari only, never quit LINE or WhatsApp, do only the task, report at the end.
 
 AppleScript values are passed as `osascript` argv items; dates as numeric parts in local time (`YYYY-MM-DD` or `YYYY-MM-DDTHH:MM`).
