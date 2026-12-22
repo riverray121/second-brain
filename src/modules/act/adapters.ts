@@ -47,7 +47,9 @@ Message, exactly as written between the lines:
 ${text}
 ---
 
-Open ${app}, find the chat with this recipient (search by name), and send the message exactly as written: no additions, no translation, no edits. If no chat matches the name, or several do, send nothing and say so. Then confirm the recipient's name as shown in ${app} and that it was sent.`;
+Open ${app}, find the chat with this recipient (search by name), and send the message exactly as written: no additions, no translation, no edits. If no chat matches the name, or several do, send nothing and say so. Then confirm the recipient's name as shown in ${app} and that it was sent.
+
+${app === "LINE" ? "Opening a LINE chat marks its messages as read for the sender, so the owner looks as if he read them and did not answer. Open only a chat an agent started or the owner named for this task. Find it by search or a line:// link, never by clicking through the chat list, and never open, click into or scroll any other chat. Before LINE comes to the front and before you leave it, select the owner's own Keep memo chat (Keep筆記) so no other chat stays open; if there is none, close the open chat or minimize LINE. Read the chat list's previews only when the owner asks you to check his new messages, without clicking a row." : "Open no chat but this recipient's."}`;
 }
 
 export function actAdapters(d: ActDeps): ActionAdapter[] {
