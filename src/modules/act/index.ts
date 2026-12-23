@@ -5,10 +5,12 @@ import type { Ctx } from "../../core/context.ts";
 import { secret } from "../../core/env.ts";
 import { errorMessage } from "../../core/log.ts";
 import type { BrainModule, Connection } from "../../core/module.ts";
+import { tool } from "../../core/tool.ts";
 import { actionCard } from "../../ui/blocks.ts";
 import { empty, hero, html, page, pill, rows, section, stat, stats } from "../../ui/kit.ts";
 import { actAdapters } from "./adapters.ts";
 import { Phone, type PhoneStatus } from "./adb.ts";
+import { checkAppleAccess } from "./apple.ts";
 import { controlRemaining, requireControl, setControl } from "./control.ts";
 import { realExec } from "./exec.ts";
 import { assistantCommand, hermesRunner } from "./hermes.ts";
@@ -156,7 +158,16 @@ export const actModule: BrainModule = {
 	icon: "phone",
 	nav: 30,
 	actions: () => adapters,
-	tools: (server, ctx) => phoneTools(server, phone, exec, () => requireControl(ctx.kv)),
+	tools: (server, ctx) => {
+		phoneTools(server, phone, exec, () => requireControl(ctx.kv));
+		tool(
+			server,
+			"apple_access_check",
+			"Checks that the worker may control Reminders and Calendar, by reading one harmless value from each. The first run raises macOS permission prompts on the host Mac's screen; run it while the owner is there to click OK.",
+			{},
+			() => checkAppleAccess(exec),
+		);
+	},
 	routes: (app: Hono, ctx: Ctx) => {
 		app.get("/", async (c) => c.html(await phonePage(ctx)));
 		app.post("/api/control", async (c) => {

@@ -1,3 +1,4 @@
+import { errorMessage } from "../../core/log.ts";
 import type { Exec } from "./exec.ts";
 
 /**
@@ -106,8 +107,52 @@ function addHour(p: string[]): string[] {
 }
 
 export async function osascript(exec: Exec, script: string, argv: string[]): Promise<string> {
-	const { stdout } = await exec("/usr/bin/osascript", ["-e", script, ...argv], {
-		timeoutMs: 60_000,
-	});
-	return stdout.toString("utf8").trim();
+	try {
+		const { stdout } = await exec("/usr/bin/osascript", ["-e", script, ...argv], {
+			timeoutMs: 60_000,
+		});
+		return stdout.toString("utf8").trim();
+	} catch (err) {
+		throw new Error(withPermissionHint(errorMessage(err), appOf(script)));
+	}
+}
+
+function appOf(script: string): string {
+	return /tell application "([^"]+)"/.exec(script)?.[1] ?? "the app";
+}
+
+/**
+ * The first Apple Event from the worker to an app waits on a macOS prompt ("node wants to control
+ * Reminders") until someone answers it on the host's screen, so an unanswered prompt looks like a
+ * timeout; a refused one is error -1743.
+ */
+export function withPermissionHint(message: string, app: string): string {
+	if (/-1743|not authori[sz]ed/i.test(message))
+		return `${message}. macOS refused node control of ${app}: turn it on in System Settings › Privacy & Security › Automation › node › ${app}.`;
+	if (/timed out/i.test(message))
+		return `${message}. macOS is probably waiting for permission: click OK on "node wants to control ${app}" on the host Mac's screen, then try again.`;
+	return message;
+}
+
+const CHECKS: { app: string; script: string }[] = [
+	{ app: "Reminders", script: 'tell application "Reminders" to return name of default list' },
+	{ app: "Calendar", script: 'tell application "Calendar" to return count of calendars' },
+];
+
+/**
+ * Reads one harmless value from Reminders and Calendar. Run while the owner is at the host's screen,
+ * it raises macOS's one-time permission prompts on purpose instead of in the middle of a real action.
+ */
+export async function checkAppleAccess(
+	exec: Exec,
+): Promise<{ app: string; ok: boolean; detail: string }[]> {
+	const out: { app: string; ok: boolean; detail: string }[] = [];
+	for (const c of CHECKS) {
+		try {
+			out.push({ app: c.app, ok: true, detail: await osascript(exec, c.script, []) });
+		} catch (err) {
+			out.push({ app: c.app, ok: false, detail: errorMessage(err) });
+		}
+	}
+	return out;
 }

@@ -251,3 +251,29 @@ test("a screen action waits in the shared queue when one is set, messages ahead 
 	const [, other] = screenCommand("/bin/queue", "/bin/assistant", [], { ...turn, message: false });
 	assert.equal(other[other.indexOf("--class") + 1], "spontaneous");
 });
+
+test("exec failures say why in one line, without the script", async () => {
+	const { execFailure } = await import("../src/modules/act/exec.ts");
+	const { withPermissionHint } = await import("../src/modules/act/apple.ts");
+	const timedOut = execFailure(
+		"/usr/bin/osascript",
+		{ killed: true, signal: "SIGTERM" },
+		"",
+		"",
+		60_000,
+	);
+	assert.equal(timedOut, "osascript timed out after 60s with no answer");
+	assert.match(
+		withPermissionHint(timedOut, "Reminders"),
+		/click OK on "node wants to control Reminders"/,
+	);
+	const refused = execFailure(
+		"/usr/bin/osascript",
+		{ code: 1 },
+		"execution error: Not authorized to send Apple events to Reminders. (-1743)",
+		"",
+		60_000,
+	);
+	assert.match(withPermissionHint(refused, "Reminders"), /Automation › node › Reminders/);
+	assert.ok(!timedOut.includes("on run argv"));
+});
